@@ -1,4 +1,4 @@
-name: Dolphin iPad baseline IPA
+name: Dolphin iPad StikJIT IPA
 on:
   workflow_dispatch:
   push:
@@ -7,10 +7,12 @@ on:
       - '.github/workflows/ipad-ipa.yml'
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          repository: CelloSerenity/dolphin-ios
+          ref: stikjit
           submodules: recursive
       - name: Dependencies
         run: |
@@ -25,8 +27,8 @@ jobs:
         run: |
           mkdir -p Payload
           cp -R "$RUNNER_TEMP/Dolphin.xcarchive/Products/Applications/DolphiniOS.app" Payload/
-          zip -qry Dolphin-baseline-unsigned.ipa Payload
+          zip -qry Dolphin-StikJIT-unsigned.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
-          name: Dolphin-baseline-unsigned
-          path: Dolphin-baseline-unsigned.ipa
+          name: Dolphin-StikJIT-unsigned
+          path: Dolphin-StikJIT-unsigned.ipa
