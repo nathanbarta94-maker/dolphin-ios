@@ -1,0 +1,32 @@
+name: Dolphin iPad baseline IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/ipad-ipa.yml'
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Dependencies
+        run: |
+          brew install cmake ninja bartycrouch
+          python3 -m venv "$RUNNER_TEMP/dolphin-venv"
+          "$RUNNER_TEMP/dolphin-venv/bin/pip" install polib
+          echo "$RUNNER_TEMP/dolphin-venv/bin" >> "$GITHUB_PATH"
+      - name: Archive
+        run: |
+          xcodebuild archive -project Source/iOS/App/DolphiniOS.xcodeproj -scheme "DiOS (NJB)" -configuration "Release (Non-Jailbroken)" -sdk iphoneos -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Dolphin.xcarchive" DOL_PBID_ORGANIZATION_IDENTIFIER=me.oatmealdome DOL_BUILD_SOURCE=development CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p Payload
+          cp -R "$RUNNER_TEMP/Dolphin.xcarchive/Products/Applications/DolphiniOS.app" Payload/
+          zip -qry Dolphin-baseline-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dolphin-baseline-unsigned
+          path: Dolphin-baseline-unsigned.ipa
