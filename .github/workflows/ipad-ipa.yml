@@ -14,6 +14,21 @@ jobs:
           repository: CelloSerenity/dolphin-ios
           ref: stikjit
           submodules: recursive
+      - name: Default to automatic built-in JIT
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("Source/iOS/App/Common/Jit/StikJITManager.swift")
+          s = p.read_text()
+          old = 'let migratedMode: JITLaunchMode = UserDefaults.standard.bool(forKey: kSelfEnableJitDefaultsKey) ? .builtInStikJIT : .waitForDebugger'
+          assert old in s, "Upstream JIT defaults changed"
+          p.write_text(s.replace(old, 'let migratedMode: JITLaunchMode = .builtInStikJIT'))
+          p = Path("Source/iOS/App/Common/UI/Emulation/JitWait/JitWaitViewController.swift")
+          s = p.read_text()
+          old = '        StikJITManager.shared.jitLaunchMode = .waitForDebugger\n'
+          assert old in s, "Upstream JIT wait logic changed"
+          p.write_text(s.replace(old, ''))
+          PY
       - name: Dependencies
         run: |
           brew install cmake ninja bartycrouch
